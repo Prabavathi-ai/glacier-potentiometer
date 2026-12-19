@@ -9,6 +9,29 @@ export const CONVEYOR_Y = 503;
 export const LOCK_TIME = 1.2;
 export const BLOCK_SIZE = 44;
 
+const SAVE_KEY = "glacier-potentiometer-best";
+
+function loadBest() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveBest(data) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch (e) {
+    /* storage blocked, ignore */
+  }
+}
+
+export function bestFor(index) {
+  const v = loadBest()[index];
+  return typeof v === "number" ? v : null;
+}
+
 function randPol() {
   return Math.random() < 0.5 ? "+" : "-";
 }
@@ -44,6 +67,9 @@ export function loadLevel(g, index) {
   g.msg = "";
   g.msgT = 0;
   g.loseReason = "";
+  g.clearTime = 0;
+  g.newBest = false;
+  g.best = bestFor(index);
   g.bridge = L.slots > 0 ? ["+"] : []; // first block is the anchor
   g.blocks = [];
   if (L.slots > 0) {
@@ -179,6 +205,26 @@ function lose(g, reason) {
   sfx.lose();
 }
 
+function win(g) {
+  g.mode = "won";
+  g.clearTime = g.level.time - g.timeLeft;
+
+  const saved = loadBest();
+  const prev = typeof saved[g.levelIndex] === "number" ? saved[g.levelIndex] : null;
+  if (prev === null || g.clearTime < prev) {
+    saved[g.levelIndex] = g.clearTime;
+    saveBest(saved);
+    g.best = g.clearTime;
+    g.newBest = true;
+  } else {
+    g.best = prev;
+    g.newBest = false;
+  }
+
+  sfx.win();
+  confetti();
+}
+
 function confetti() {
   const colors = ["#ff7a59", "#4d9bff", "#2ed573", "#ffd166", "#ffffff"];
   for (let i = 0; i < 5; i++) {
@@ -223,9 +269,7 @@ export function update(g, dt) {
 
   const L = g.level;
   if (g.stage >= L.targets.length && g.bridge.length >= L.slots) {
-    g.mode = "won";
-    sfx.win();
-    confetti();
+    win(g);
   } else if (g.stress >= 100) {
     lose(g, "Cornices sheared the bridge apart!");
   } else if (g.timeLeft <= 0) {
