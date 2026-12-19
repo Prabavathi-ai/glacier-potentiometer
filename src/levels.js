@@ -23,3 +23,16 @@ const L2 = {
   conveyor: 0,
   cornices: [],
 };
+
+// Level 3: polarity blocks build the bridge
+const L3 = {
+  name: "Crevasse Crossing",
+  hint: "Click conveyor blocks to build the bridge. Each block must be OPPOSITE to the last.",
+  supply: 12,
+  tol: 0.4,
+  time: 80,
+  targets: [0.35, 0.65],
+  slots: 4,
+  conveyor: 80,
+  cornices: [],
+};
