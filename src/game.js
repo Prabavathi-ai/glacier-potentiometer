@@ -74,3 +74,27 @@ function updateWiper(g, dt) {
 
   g.t = Math.min(1, Math.max(0, g.t));
 }
+
+function updateVoltage(g, dt) {
+  const L = g.level;
+  g.vA = L.supply * g.t;
+  g.vB = L.supply - g.vA;
+  g.spinA += g.vA * dt * 1.2;
+  g.spinB += g.vB * dt * 1.2;
+
+  if (g.stage >= L.targets.length) {
+    g.inZone = false;
+    return;
+  }
+  const target = L.targets[g.stage] * L.supply;
+  g.inZone = Math.abs(g.vA - target) < L.tol;
+  if (g.inZone) g.hold += dt;
+  else g.hold = Math.max(0, g.hold - dt * 2);
+
+  if (g.hold >= LOCK_TIME) {
+    g.stage++;
+    g.hold = 0;
+    sfx.lock();
+    flash(g, g.stage >= L.targets.length ? "Voltage locked!" : "Ratio locked! Next one...");
+  }
+}
