@@ -162,3 +162,48 @@ function updateCornices(g, dt) {
   if (!anyTouch) g.stress = Math.max(0, g.stress - 3 * dt);
   g.t = Math.min(1, Math.max(0, g.t));
 }
+
+function lose(g, reason) {
+  g.mode = "lost";
+  g.loseReason = reason;
+  sfx.lose();
+}
+
+export function update(g, dt) {
+  if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
+  if (g.msgT > 0) g.msgT -= dt;
+
+  const confirm = input.pressed.has("enter") || input.pressed.has(" ");
+
+  if (input.pressed.has("r")) {
+    loadLevel(g, g.mode === "complete" ? 0 : g.levelIndex);
+    return;
+  }
+  if (g.mode === "won" && confirm) {
+    if (g.levelIndex + 1 < LEVELS.length) loadLevel(g, g.levelIndex + 1);
+    else g.mode = "complete";
+    return;
+  }
+  if (g.mode === "lost" && confirm) {
+    loadLevel(g, g.levelIndex);
+    return;
+  }
+  if (g.mode !== "play") return;
+
+  g.timeLeft -= dt;
+  updateWiper(g, dt);
+  updateCornices(g, dt);
+  updateVoltage(g, dt);
+  updateBlocks(g, dt);
+
+  const L = g.level;
+  if (g.stage >= L.targets.length && g.bridge.length >= L.slots) {
+    g.mode = "won";
+    sfx.win();
+  } else if (g.stress >= 100) {
+    lose(g, "Cornices sheared the bridge apart!");
+  } else if (g.timeLeft <= 0) {
+    g.timeLeft = 0;
+    lose(g, "Time ran out!");
+  }
+}
