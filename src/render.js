@@ -286,13 +286,15 @@ function drawConveyor(ctx, g) {
 
   if (g.bridge.length < g.level.slots) {
     const need = g.bridge[g.bridge.length - 1] === "+" ? "−" : "+";
-    ctx.fillStyle = "rgba(11,34,57,0.9)";
-    ctx.fillRect(0, 466, 150, 8);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px sans-serif";
+    ctx.fillStyle = "rgba(11,34,57,0.95)";
+    ctx.beginPath();
+    ctx.roundRect(10, 438, 200, 24, 8);
+    ctx.fill();
+    ctx.fillStyle = need === "+" ? "#ff9a80" : "#8cbcff";
+    ctx.font = "bold 14px sans-serif";
     ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(`Next block needed: ${need}`, 10, 484 - 6);
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Next block needed: ${need}`, 20, 451);
   }
 }
 

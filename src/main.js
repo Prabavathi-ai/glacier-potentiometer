@@ -1,16 +1,22 @@
+import { createGame, update } from "./game.js";
+import { draw } from "./render.js";
+import { initInput, endFrame } from "./input.js";
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-let last = 0;
+initInput(canvas);
+const game = createGame();
 
-function loop(time) {
-  const dt = (time - last) / 1000;
-  last = time;
+let last = performance.now();
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#0b1320";
-  ctx.font = "32px sans-serif";
-  ctx.fillText("Glacier Potentiometer", 300, 270);
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  update(game, dt);
+  draw(ctx, game, now / 1000);
+  endFrame();
 
   requestAnimationFrame(loop);
 }
