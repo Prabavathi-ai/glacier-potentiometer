@@ -219,3 +219,79 @@ function drawTrack(ctx, g) {
   ctx.textAlign = "center";
   ctx.fillText(`${L.supply}V supply divided by the wiper`, 480, TRACK.y + 62);
 }
+
+function drawCornices(ctx, g) {
+  for (const c of g.cornices) {
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = c.touching ? "#ffd1d1" : "#ffffff";
+    ctx.strokeStyle = "#9ec5e0";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(c.x, c.y, c.w, c.h, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#6fa8d6";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(c.dir > 0 ? "»»" : "««", c.x + c.w / 2, c.y + c.h / 2);
+  }
+}
+
+function drawWiper(ctx, g) {
+  const wx = wiperX(g);
+  const y = TRACK.y;
+  ctx.fillStyle = "#ffb142";
+  ctx.strokeStyle = g.inZone ? "#2ed573" : "#b33939";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(wx - 14, y - 24, 28, 48, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#7a4a00";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(wx, y - 16);
+  ctx.lineTo(wx, y + 16);
+  ctx.stroke();
+
+  if (g.mode === "play" && g.stage < g.level.targets.length && g.hold > 0) {
+    ctx.fillStyle = "#1d2b3c";
+    ctx.fillRect(wx - 40, y + 32, 80, 8);
+    ctx.fillStyle = "#2ed573";
+    ctx.fillRect(wx - 40, y + 32, 80 * Math.min(1, g.hold / LOCK_TIME), 8);
+  }
+}
+
+function drawConveyor(ctx, g) {
+  if (g.level.slots === 0) return;
+  ctx.fillStyle = "#1d2b3c";
+  ctx.fillRect(0, 466, W, H - 466);
+  ctx.fillStyle = "#2c3f55";
+  ctx.fillRect(0, 474, W, 58);
+
+  for (const b of g.blocks) {
+    if (b.x < -30 || b.x > W + 30) continue;
+    ctx.fillStyle = b.pol === "+" ? "#ff7a59" : "#4d9bff";
+    ctx.beginPath();
+    ctx.roundRect(b.x - 22, CONVEYOR_Y - 22, 44, 44, 8);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(b.pol === "+" ? "+" : "−", b.x, CONVEYOR_Y + 1);
+  }
+
+  if (g.bridge.length < g.level.slots) {
+    const need = g.bridge[g.bridge.length - 1] === "+" ? "−" : "+";
+    ctx.fillStyle = "rgba(11,34,57,0.9)";
+    ctx.fillRect(0, 466, 150, 8);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(`Next block needed: ${need}`, 10, 484 - 6);
+  }
+}
