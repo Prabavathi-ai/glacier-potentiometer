@@ -12,6 +12,17 @@ const flakes = Array.from({ length: 70 }, (_, i) => ({
   s: 15 + (i % 5) * 8,
 }));
 
+// Fixed crack shapes; each appears once ice stress passes its threshold
+const cracks = Array.from({ length: 10 }, (_, i) => {
+  const x = BRIDGE.x1 + 20 + ((i * 97) % 420);
+  const pts = [[x, BRIDGE.y]];
+  for (let k = 1; k <= 3; k++) {
+    const dx = (((i * 7 + k * 13) % 11) - 5) * 1.6;
+    pts.push([pts[k - 1][0] + dx, BRIDGE.y + (BRIDGE.h / 3) * k]);
+  }
+  return { pts, threshold: 8 + i * 8 };
+});
+
 function drawBackground(ctx, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#7cc4f0");
@@ -94,6 +105,20 @@ function drawCliffs(ctx, g) {
   }
 }
 
+function drawCracks(ctx, g) {
+  if (g.stress < 8) return;
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#0b1f33";
+  for (const c of cracks) {
+    if (g.stress < c.threshold) continue;
+    ctx.beginPath();
+    c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+}
+
 function drawWires(ctx, g) {
   const intensityA = Math.max(0.15, g.vA / g.level.supply);
   const intensityB = Math.max(0.15, g.vB / g.level.supply);
@@ -121,10 +146,15 @@ function motor(ctx, x, y, label, v, target, supply, spin, color, ok) {
   ctx.fillStyle = "#2e3f55";
   ctx.strokeStyle = ok ? "#2ed573" : color;
   ctx.lineWidth = 6;
+  if (ok) {
+    ctx.shadowColor = "#2ed573";
+    ctx.shadowBlur = 24;
+  }
   ctx.beginPath();
   ctx.arc(x, y, 50, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  ctx.shadowBlur = 0;
 
   ctx.save();
   ctx.translate(x, y);
@@ -207,7 +237,12 @@ function drawTrack(ctx, g) {
       : cur
       ? g.inZone ? "rgba(46,213,115,0.85)" : "rgba(255,255,255,0.7)"
       : "rgba(255,255,255,0.3)";
+    if (done || (cur && g.inZone)) {
+      ctx.shadowColor = "#2ed573";
+      ctx.shadowBlur = 16;
+    }
     ctx.fillRect(cx - hw, TRACK.y - 22, hw * 2, 44);
+    ctx.shadowBlur = 0;
     ctx.fillStyle = "#0b2239";
     ctx.font = "bold 13px sans-serif";
     ctx.textAlign = "center";
@@ -246,10 +281,15 @@ function drawWiper(ctx, g) {
   ctx.fillStyle = "#ffb142";
   ctx.strokeStyle = g.inZone ? "#2ed573" : "#b33939";
   ctx.lineWidth = 4;
+  if (g.inZone) {
+    ctx.shadowColor = "#2ed573";
+    ctx.shadowBlur = 20;
+  }
   ctx.beginPath();
   ctx.roundRect(wx - 14, y - 24, 28, 48, 8);
   ctx.fill();
   ctx.stroke();
+  ctx.shadowBlur = 0;
   ctx.strokeStyle = "#7a4a00";
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -299,7 +339,17 @@ function drawConveyor(ctx, g) {
   }
 }
 
-function drawHUD(ctx, g) {
+function drawVignette(ctx, g) {
+  if (g.mode !== "play" || g.stress <= 50) return;
+  const a = Math.min(0.5, ((g.stress - 50) / 50) * 0.5);
+  const grad = ctx.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 560);
+  grad.addColorStop(0, "rgba(214,48,49,0)");
+  grad.addColorStop(1, `rgba(214,48,49,${a})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawHUD(ctx, g, time) {
   const L = g.level;
   ctx.textBaseline = "alphabetic";
 
@@ -311,9 +361,10 @@ function drawHUD(ctx, g) {
   ctx.fillStyle = "#1f4568";
   ctx.fillText(L.hint, 20, 58);
 
+  const urgent = g.mode === "play" && g.timeLeft < 10;
   ctx.textAlign = "right";
-  ctx.font = "bold 22px sans-serif";
-  ctx.fillStyle = g.timeLeft < 10 ? "#d63031" : "#0b2239";
+  ctx.font = `bold ${urgent ? 22 + Math.round(4 * Math.abs(Math.sin(time * 6))) : 22}px sans-serif`;
+  ctx.fillStyle = urgent ? "#d63031" : "#0b2239";
   ctx.fillText(`${Math.ceil(g.timeLeft)}s`, 940, 34);
 
   ctx.textAlign = "left";
@@ -423,13 +474,16 @@ export function draw(ctx, g, time) {
   if (g.shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   drawBackground(ctx, time);
   drawCliffs(ctx, g);
+  drawCracks(ctx, g);
   drawWires(ctx, g);
   drawMotors(ctx, g);
   drawTrack(ctx, g);
   drawCornices(ctx, g);
   drawWiper(ctx, g);
   drawConveyor(ctx, g);
+  drawParticles(ctx);
   ctx.restore();
-  drawHUD(ctx, g);
+  drawVignette(ctx, g);
+  drawHUD(ctx, g, time);
   drawOverlay(ctx, g);
 }
