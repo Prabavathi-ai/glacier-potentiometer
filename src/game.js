@@ -129,3 +129,36 @@ function updateBlocks(g, dt) {
     flash(g, "Same polarity repels! Pick the opposite.");
   }
 }
+
+function updateCornices(g, dt) {
+  const span = TRACK.x2 - TRACK.x1;
+  const wx = wiperX(g);
+  let anyTouch = false;
+
+  for (const c of g.cornices) {
+    c.x += c.dir * c.speed * dt;
+    if (c.x < TRACK.x1 - 10) { c.x = TRACK.x1 - 10; c.dir = 1; }
+    if (c.x + c.w > TRACK.x2 + 10) { c.x = TRACK.x2 + 10 - c.w; c.dir = -1; }
+
+    const overlap =
+      wx + 14 > c.x && wx - 14 < c.x + c.w &&
+      TRACK.y + 24 > c.y && TRACK.y - 24 < c.y + c.h;
+
+    if (overlap) {
+      anyTouch = true;
+      const push = (c.dir * c.speed * 0.8 * dt) / span;
+      g.t += push;
+      if (g.dragging) g.shear += push;
+      g.stress += 5 * dt;
+      if (!c.touching) {
+        g.stress += 10;
+        g.shake = 0.25;
+        sfx.hit();
+      }
+    }
+    c.touching = overlap;
+  }
+
+  if (!anyTouch) g.stress = Math.max(0, g.stress - 3 * dt);
+  g.t = Math.min(1, Math.max(0, g.t));
+}
