@@ -92,3 +92,81 @@ function drawCliffs(ctx, g) {
     }
   }
 }
+
+function drawWires(ctx, g) {
+  const intensityA = Math.max(0.15, g.vA / g.level.supply);
+  const intensityB = Math.max(0.15, g.vB / g.level.supply);
+  const wires = [
+    { pts: [[150, 200], [170, 200], [170, TRACK.y], [TRACK.x1 - 16, TRACK.y]], color: "#ff9f43", k: intensityA },
+    { pts: [[810, 200], [790, 200], [790, TRACK.y], [TRACK.x2 + 16, TRACK.y]], color: "#54a0ff", k: intensityB },
+  ];
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const w of wires) {
+    ctx.beginPath();
+    w.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.strokeStyle = "#3b4f66";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.globalAlpha = w.k;
+    ctx.strokeStyle = w.color;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function motor(ctx, x, y, label, v, target, supply, spin, color, ok) {
+  ctx.fillStyle = "#2e3f55";
+  ctx.strokeStyle = ok ? "#2ed573" : color;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(x, y, 50, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(spin);
+  ctx.strokeStyle = "#dfe9f3";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 34);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = "#dfe9f3";
+  ctx.beginPath();
+  ctx.arc(x, y, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#0b2239";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = "bold 16px sans-serif";
+  ctx.fillText(label, x, y - 62);
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText(`${v.toFixed(1)}V`, x, y + 84);
+
+  ctx.fillStyle = "#1d2b3c";
+  ctx.fillRect(x - 60, y + 94, 120, 10);
+  ctx.fillStyle = ok ? "#2ed573" : color;
+  ctx.fillRect(x - 60, y + 94, 120 * (v / supply), 10);
+  ctx.fillStyle = "#0b2239";
+  ctx.fillRect(x - 60 + 120 * (target / supply) - 1, y + 90, 3, 18);
+
+  ctx.font = "13px sans-serif";
+  ctx.fillText(`target ${target.toFixed(1)}V`, x, y + 124);
+}
+
+function drawMotors(ctx, g) {
+  const L = g.level;
+  const idx = Math.min(g.stage, L.targets.length - 1);
+  const tA = L.targets[idx] * L.supply;
+  motor(ctx, 100, 200, "MOTOR A", g.vA, tA, L.supply, g.spinA, "#ff9f43", g.inZone);
+  motor(ctx, 860, 200, "MOTOR B", g.vB, L.supply - tA, L.supply, g.spinB, "#54a0ff", g.inZone);
+}
