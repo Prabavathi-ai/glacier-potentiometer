@@ -43,3 +43,52 @@ function drawBackground(ctx, time) {
   }
   ctx.globalAlpha = 1;
 }
+
+function drawCliffs(ctx, g) {
+  const L = g.level;
+  const bottom = 466;
+
+  ctx.fillStyle = "#eaf6ff";
+  ctx.fillRect(0, BRIDGE.y, W, H - BRIDGE.y);
+
+  const gap = ctx.createLinearGradient(0, BRIDGE.y, 0, bottom);
+  gap.addColorStop(0, "#2a5d8f");
+  gap.addColorStop(1, "#06101f");
+  ctx.fillStyle = gap;
+  ctx.fillRect(BRIDGE.x1, BRIDGE.y, BRIDGE.x2 - BRIDGE.x1, bottom - BRIDGE.y);
+
+  if (L.slots === 0) {
+    ctx.fillStyle = "#8fd3ff";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(BRIDGE.x1 - 10, BRIDGE.y, BRIDGE.x2 - BRIDGE.x1 + 20, BRIDGE.h, 8);
+    ctx.fill();
+    ctx.stroke();
+    return;
+  }
+
+  const sw = (BRIDGE.x2 - BRIDGE.x1) / L.slots;
+  for (let i = 0; i < L.slots; i++) {
+    const x = BRIDGE.x1 + i * sw + 3;
+    const w = sw - 6;
+    const pol = g.bridge[i];
+    ctx.beginPath();
+    ctx.roundRect(x, BRIDGE.y, w, BRIDGE.h, 8);
+    if (pol) {
+      ctx.fillStyle = pol === "+" ? "#ff7a59" : "#4d9bff";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pol === "+" ? "+" : "−", x + w / 2, BRIDGE.y + BRIDGE.h / 2 + 1);
+    } else {
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#cfe9ff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+}
