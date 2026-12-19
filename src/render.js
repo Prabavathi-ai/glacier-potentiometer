@@ -1,4 +1,5 @@
 import { LEVELS } from "./levels.js";
+import { drawParticles } from "./particles.js";
 import { TRACK, BRIDGE, CONVEYOR_Y, LOCK_TIME, wiperX } from "./game.js";
 
 const W = 960;
