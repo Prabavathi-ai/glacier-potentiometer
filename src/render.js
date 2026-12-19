@@ -336,3 +336,46 @@ function drawHUD(ctx, g) {
     ctx.globalAlpha = 1;
   }
 }
+
+function drawOverlay(ctx, g) {
+  if (g.mode === "play") return;
+  ctx.fillStyle = "rgba(8,22,43,0.75)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#ffffff";
+
+  let title = "";
+  let sub = "";
+  if (g.mode === "won") {
+    title = "BRIDGE LOCKED!";
+    const last = g.levelIndex === LEVELS.length - 1;
+    sub = `Time left: ${Math.ceil(g.timeLeft)}s. Press ENTER ${last ? "to finish" : "for the next glacier"}`;
+  } else if (g.mode === "lost") {
+    title = "YOU FELL IN THE CREVASSE";
+    sub = `${g.loseReason}  Press R or ENTER to retry`;
+  } else {
+    title = "ALL 5 GLACIERS CROSSED!";
+    sub = "Press R to play again from Level 1";
+  }
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillText(title, W / 2, 250);
+  ctx.font = "20px sans-serif";
+  ctx.fillText(sub, W / 2, 295);
+}
+
+export function draw(ctx, g, time) {
+  ctx.save();
+  if (g.shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+  drawBackground(ctx, time);
+  drawCliffs(ctx, g);
+  drawWires(ctx, g);
+  drawMotors(ctx, g);
+  drawTrack(ctx, g);
+  drawCornices(ctx, g);
+  drawWiper(ctx, g);
+  drawConveyor(ctx, g);
+  ctx.restore();
+  drawHUD(ctx, g);
+  drawOverlay(ctx, g);
+}
