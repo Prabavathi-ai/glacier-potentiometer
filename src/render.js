@@ -170,3 +170,52 @@ function drawMotors(ctx, g) {
   motor(ctx, 100, 200, "MOTOR A", g.vA, tA, L.supply, g.spinA, "#ff9f43", g.inZone);
   motor(ctx, 860, 200, "MOTOR B", g.vB, L.supply - tA, L.supply, g.spinB, "#54a0ff", g.inZone);
 }
+
+function drawTrack(ctx, g) {
+  const L = g.level;
+  const span = TRACK.x2 - TRACK.x1;
+
+  ctx.fillStyle = "#2b3a4d";
+  ctx.beginPath();
+  ctx.roundRect(TRACK.x1 - 16, TRACK.y - 14, span + 32, 28, 14);
+  ctx.fill();
+
+  const strip = ctx.createLinearGradient(TRACK.x1, 0, TRACK.x2, 0);
+  strip.addColorStop(0, "#ff9f43");
+  strip.addColorStop(1, "#54a0ff");
+  ctx.fillStyle = strip;
+  ctx.fillRect(TRACK.x1, TRACK.y - 6, span, 12);
+
+  ctx.strokeStyle = "#2b3a4d";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 12; i++) {
+    const x = TRACK.x1 + (span * i) / 12;
+    ctx.beginPath();
+    ctx.moveTo(x, TRACK.y + 16);
+    ctx.lineTo(x, TRACK.y + 24);
+    ctx.stroke();
+  }
+
+  L.targets.forEach((tt, i) => {
+    const cx = TRACK.x1 + tt * span;
+    const hw = (L.tol / L.supply) * span;
+    const done = i < g.stage;
+    const cur = i === g.stage;
+    ctx.fillStyle = done
+      ? "rgba(46,213,115,0.4)"
+      : cur
+      ? g.inZone ? "rgba(46,213,115,0.85)" : "rgba(255,255,255,0.7)"
+      : "rgba(255,255,255,0.3)";
+    ctx.fillRect(cx - hw, TRACK.y - 22, hw * 2, 44);
+    ctx.fillStyle = "#0b2239";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(done ? "✔" : `${(tt * L.supply).toFixed(1)}V`, cx, TRACK.y - 30);
+  });
+
+  ctx.fillStyle = "#0b2239";
+  ctx.font = "13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${L.supply}V supply divided by the wiper`, 480, TRACK.y + 62);
+}
