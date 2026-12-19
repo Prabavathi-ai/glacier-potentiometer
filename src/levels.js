@@ -49,3 +49,21 @@ const L4 = {
   conveyor: 95,
   cornices: [{ x: 300, y: 268, w: 130, h: 64, speed: 110, dir: 1 }],
 };
+
+// Level 5: finale
+const L5 = {
+  name: "Summit Finale",
+  hint: "Three ratios, six-block bridge, two cornices. Stay calm and stay precise.",
+  supply: 12,
+  tol: 0.35,
+  time: 110,
+  targets: [0.2, 0.5, 0.8],
+  slots: 6,
+  conveyor: 115,
+  cornices: [
+    { x: 250, y: 268, w: 130, h: 64, speed: 130, dir: 1 },
+    { x: 600, y: 272, w: 110, h: 56, speed: 170, dir: -1 },
+  ],
+};
+
+export const LEVELS = [L1, L2, L3, L4, L5];
