@@ -1,0 +1,30 @@
+[33m084f8cc[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;33mtag: [m[1;33mv1.0.0[m[33m, [m[1;31morigin/main[m[33m)[m docs: add controls and level guide
+[33m3e1162b[m docs: add README with run instructions
+[33m98527ee[m chore: add package.json with start script
+[33m3560c21[m style: polish page background and canvas look
+[33mbad5fca[m chore: add gitignore
+[33mdfedbc3[m fix(render): clearer next-block hint label
+[33m932721e[m feat(render): win/lose overlays and draw pipeline
+[33mae39ea0[m feat(render): HUD with timer, stress bar and progress
+[33mc3d5901[m feat(render): cornices, wiper handle and block conveyor
+[33mcd9c82c[m feat(render): potentiometer track and target zones
+[33m9d576b6[m feat(render): twin motors, gauges and live wires
+[33mcf04338[m feat(render): crevasse, cliffs and bridge slots
+[33m31fa419[m feat(render): sky, mountains and snowfall background
+[33me42628a[m feat(game): update loop with win, lose and restart
+[33m15cb0db[m feat(game): shearing snow cornices and ice stress
+[33m1c14f70[m feat(game): polarity block conveyor and bridge pairing
+[33maf51f20[m feat(game): voltage divider and ratio lock timer
+[33ma4a216a[m feat(game): wiper control with keyboard and drag
+[33maeb05fc[m feat(game): game state, constants and level loader
+[33md677842[m feat(levels): add level 5 finale and export LEVELS
+[33mbdfea85[m feat(levels): add level 4 with shearing cornice
+[33m21f08ff[m feat(levels): add level 3 with polarity bridge
+[33m6b69688[m feat(levels): add level 2 with multiple target ratios
+[33m471267d[m feat(levels): add level 1 tutorial config
+[33m587d995[m feat(input): pointer drag and click with canvas scaling
+[33m0d32a9c[m feat(input): keyboard state tracking
+[33mcf9437d[m feat(audio): add WebAudio sound effects
+[33m04c40fd[m feat: add canvas game loop
+[33m54ff56c[m feat: add html page and canvas styling
+[33mc64c207[m chore: initial project structure

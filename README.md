@@ -24,3 +24,7 @@ or run `npm start`.
 3. Crevasse Crossing: polarity bridge
 4. Cornice Wind: one shearing cornice
 5. Summit Finale: three ratios, six-block bridge, two cornices
+
+## Play online
+
+https://prabavathi-ai.github.io/glacier-potentiometer/
