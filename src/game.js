@@ -98,3 +98,34 @@ function updateVoltage(g, dt) {
     flash(g, g.stage >= L.targets.length ? "Voltage locked!" : "Ratio locked! Next one...");
   }
 }
+
+function updateBlocks(g, dt) {
+  const L = g.level;
+  if (L.slots === 0) return;
+
+  for (const b of g.blocks) {
+    b.x -= L.conveyor * dt;
+    if (b.x < -40) {
+      b.x += g.blocks.length * 140;
+      b.pol = randPol();
+    }
+  }
+
+  const m = input.mouse;
+  if (!m.pressed || g.bridge.length >= L.slots) return;
+  const half = BLOCK_SIZE / 2;
+  const hit = g.blocks.find((b) => Math.abs(m.x - b.x) < half && Math.abs(m.y - CONVEYOR_Y) < half);
+  if (!hit) return;
+
+  const last = g.bridge[g.bridge.length - 1];
+  if (hit.pol !== last) {
+    g.bridge.push(hit.pol);
+    hit.pol = randPol();
+    sfx.place();
+  } else {
+    g.stress += 8;
+    g.shake = 0.3;
+    sfx.reject();
+    flash(g, "Same polarity repels! Pick the opposite.");
+  }
+}
