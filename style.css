@@ -1,7 +1,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  background: #0b1320;
+  background: radial-gradient(circle at top, #16304d, #0b1320);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -11,6 +11,10 @@ body {
 canvas {
   background: #dff3ff;
   border: 3px solid #5cc8ff;
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: 0 0 40px rgba(92, 200, 255, 0.35);
   max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
 }
