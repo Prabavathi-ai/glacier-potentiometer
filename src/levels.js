@@ -36,3 +36,16 @@ const L3 = {
   conveyor: 80,
   cornices: [],
 };
+
+// Level 4: one shearing cornice
+const L4 = {
+  name: "Cornice Wind",
+  hint: "A snow cornice shears your wiper sideways. Keep correcting before ice stress hits 100.",
+  supply: 12,
+  tol: 0.4,
+  time: 90,
+  targets: [0.25, 0.75],
+  slots: 5,
+  conveyor: 95,
+  cornices: [{ x: 300, y: 268, w: 130, h: 64, speed: 110, dir: 1 }],
+};
