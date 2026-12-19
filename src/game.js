@@ -1,6 +1,7 @@
 import { LEVELS } from "./levels.js";
 import { input } from "./input.js";
 import { sfx } from "./audio.js";
+import { burst, clearParticles } from "./particles.js";
 
 export const TRACK = { x1: 200, x2: 760, y: 300 };
 export const BRIDGE = { x1: 250, x2: 710, y: 404, h: 30 };
@@ -23,6 +24,7 @@ export function wiperX(g) {
 
 export function loadLevel(g, index) {
   const L = LEVELS[index];
+  clearParticles();
   g.levelIndex = index;
   g.level = L;
   g.mode = "play"; // title | play | won | lost | complete
@@ -96,6 +98,8 @@ function updateVoltage(g, dt) {
     g.stage++;
     g.hold = 0;
     sfx.lock();
+    burst(wiperX(g), TRACK.y, "#2ed573", 26, 190);
+    burst(wiperX(g), TRACK.y, "#ffffff", 12, 120);
     flash(g, g.stage >= L.targets.length ? "Voltage locked!" : "Ratio locked! Next one...");
   }
 }
@@ -121,11 +125,15 @@ function updateBlocks(g, dt) {
   const last = g.bridge[g.bridge.length - 1];
   if (hit.pol !== last) {
     g.bridge.push(hit.pol);
+    const sw = (BRIDGE.x2 - BRIDGE.x1) / L.slots;
+    const slotX = BRIDGE.x1 + (g.bridge.length - 0.5) * sw;
+    burst(slotX, BRIDGE.y + BRIDGE.h / 2, hit.pol === "+" ? "#ff7a59" : "#4d9bff", 14, 130);
     hit.pol = randPol();
     sfx.place();
   } else {
     g.stress += 8;
     g.shake = 0.3;
+    burst(hit.x, CONVEYOR_Y, "#d63031", 10, 110);
     sfx.reject();
     flash(g, "Same polarity repels! Pick the opposite.");
   }
@@ -154,6 +162,7 @@ function updateCornices(g, dt) {
       if (!c.touching) {
         g.stress += 10;
         g.shake = 0.25;
+        burst(wx, TRACK.y, "#ffffff", 22, 170);
         sfx.hit();
       }
     }
@@ -168,6 +177,13 @@ function lose(g, reason) {
   g.mode = "lost";
   g.loseReason = reason;
   sfx.lose();
+}
+
+function confetti() {
+  const colors = ["#ff7a59", "#4d9bff", "#2ed573", "#ffd166", "#ffffff"];
+  for (let i = 0; i < 5; i++) {
+    burst(160 + i * 160, 120, colors[i], 30, 220);
+  }
 }
 
 export function update(g, dt) {
@@ -187,7 +203,10 @@ export function update(g, dt) {
   }
   if (g.mode === "won" && confirm) {
     if (g.levelIndex + 1 < LEVELS.length) loadLevel(g, g.levelIndex + 1);
-    else g.mode = "complete";
+    else {
+      g.mode = "complete";
+      confetti();
+    }
     return;
   }
   if (g.mode === "lost" && confirm) {
@@ -206,6 +225,7 @@ export function update(g, dt) {
   if (g.stage >= L.targets.length && g.bridge.length >= L.slots) {
     g.mode = "won";
     sfx.win();
+    confetti();
   } else if (g.stress >= 100) {
     lose(g, "Cornices sheared the bridge apart!");
   } else if (g.timeLeft <= 0) {
