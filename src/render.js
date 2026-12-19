@@ -1,5 +1,6 @@
 import { LEVELS } from "./levels.js";
 import { drawParticles } from "./particles.js";
+import { isMuted } from "./audio.js";
 import { TRACK, BRIDGE, CONVEYOR_Y, LOCK_TIME, wiperX } from "./game.js";
 
 const W = 960;
@@ -381,6 +382,13 @@ function drawHUD(ctx, g, time) {
   const bridgeTxt = L.slots > 0 ? `   |   Bridge: ${g.bridge.length}/${L.slots}` : "";
   ctx.fillText(`Locks: ${g.stage}/${L.targets.length}${bridgeTxt}`, 20, 90);
 
+  ctx.textAlign = "right";
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillStyle = "#1f4568";
+  ctx.fillText(g.best === null ? "Best: --" : `Best: ${g.best.toFixed(1)}s`, 940, 92);
+  ctx.font = "12px sans-serif";
+  ctx.fillText(`Sound: ${isMuted() ? "OFF" : "ON"} (M)   Levels: 1-5`, 940, 110);
+
   if (g.msgT > 0 && g.msg) {
     ctx.globalAlpha = Math.min(1, g.msgT);
     ctx.textAlign = "center";
@@ -404,7 +412,7 @@ function drawOverlay(ctx, g) {
   if (g.mode === "won") {
     title = "BRIDGE LOCKED!";
     const last = g.levelIndex === LEVELS.length - 1;
-    sub = `Time left: ${Math.ceil(g.timeLeft)}s. Press ENTER ${last ? "to finish" : "for the next glacier"}`;
+    sub = `Press ENTER ${last ? "to finish" : "for the next glacier"}`;
   } else if (g.mode === "lost") {
     title = "YOU FELL IN THE CREVASSE";
     sub = `${g.loseReason}  Press R or ENTER to retry`;
@@ -416,6 +424,20 @@ function drawOverlay(ctx, g) {
   ctx.fillText(title, W / 2, 250);
   ctx.font = "20px sans-serif";
   ctx.fillText(sub, W / 2, 295);
+
+  if (g.mode === "won") {
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillStyle = "#9fd8ff";
+    ctx.fillText(`Cleared in ${g.clearTime.toFixed(1)}s`, W / 2, 335);
+    if (g.newBest) {
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText("NEW BEST!", W / 2, 367);
+    } else if (g.best !== null) {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(`Best: ${g.best.toFixed(1)}s`, W / 2, 367);
+    }
+  }
 }
 
 function drawTitle(ctx, time) {
@@ -426,14 +448,14 @@ function drawTitle(ctx, time) {
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 56px sans-serif";
-  ctx.fillText("GLACIER POTENTIOMETER", W / 2, 130);
+  ctx.fillText("GLACIER POTENTIOMETER", W / 2, 120);
   ctx.fillStyle = "#9fd8ff";
   ctx.font = "20px sans-serif";
-  ctx.fillText("Divide the voltage. Build the bridge. Cross the ice.", W / 2, 168);
+  ctx.fillText("Divide the voltage. Build the bridge. Cross the ice.", W / 2, 156);
 
   ctx.fillStyle = "rgba(255,255,255,0.12)";
   ctx.beginPath();
-  ctx.roundRect(210, 200, 540, 220, 16);
+  ctx.roundRect(210, 180, 540, 260, 16);
   ctx.fill();
 
   const lines = [
@@ -443,9 +465,11 @@ function drawTitle(ctx, time) {
     ["Build the bridge", "Click conveyor blocks of OPPOSITE polarity"],
     ["Survive the cornices", "Keep ice stress below 100"],
     ["Restart instantly", "Press R"],
+    ["Jump to a level", "Press 1, 2, 3, 4 or 5"],
+    ["Sound", `Press M to mute / unmute (now ${isMuted() ? "OFF" : "ON"})`],
   ];
   lines.forEach(([k, v], i) => {
-    const y = 236 + i * 32;
+    const y = 216 + i * 29;
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffd166";
     ctx.font = "bold 16px sans-serif";
@@ -460,7 +484,7 @@ function drawTitle(ctx, time) {
   ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 4);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 26px sans-serif";
-  ctx.fillText("Press ENTER or click to start", W / 2, 480);
+  ctx.fillText("Press ENTER or click to start", W / 2, 490);
   ctx.globalAlpha = 1;
 }
 

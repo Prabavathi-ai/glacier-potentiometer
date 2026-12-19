@@ -1,6 +1,29 @@
 let ac = null;
+const MUTE_KEY = "glacier-potentiometer-muted";
+
+let muted = false;
+try {
+  muted = localStorage.getItem(MUTE_KEY) === "1";
+} catch (e) {
+  /* storage blocked, ignore */
+}
+
+export function isMuted() {
+  return muted;
+}
+
+export function toggleMute() {
+  muted = !muted;
+  try {
+    localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+  } catch (e) {
+    /* storage blocked, ignore */
+  }
+  return muted;
+}
 
 function tone(freq, dur = 0.12, type = "sine", vol = 0.06, delay = 0) {
+  if (muted) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === "suspended") ac.resume();

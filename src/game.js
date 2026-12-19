@@ -1,6 +1,6 @@
 import { LEVELS } from "./levels.js";
 import { input } from "./input.js";
-import { sfx } from "./audio.js";
+import { sfx, toggleMute } from "./audio.js";
 import { burst, clearParticles } from "./particles.js";
 
 export const TRACK = { x1: 200, x2: 760, y: 300 };
@@ -205,6 +205,13 @@ function lose(g, reason) {
   sfx.lose();
 }
 
+function confetti() {
+  const colors = ["#ff7a59", "#4d9bff", "#2ed573", "#ffd166", "#ffffff"];
+  for (let i = 0; i < 5; i++) {
+    burst(160 + i * 160, 120, colors[i], 30, 220);
+  }
+}
+
 function win(g) {
   g.mode = "won";
   g.clearTime = g.level.time - g.timeLeft;
@@ -225,18 +232,25 @@ function win(g) {
   confetti();
 }
 
-function confetti() {
-  const colors = ["#ff7a59", "#4d9bff", "#2ed573", "#ffd166", "#ffffff"];
-  for (let i = 0; i < 5; i++) {
-    burst(160 + i * 160, 120, colors[i], 30, 220);
-  }
-}
-
 export function update(g, dt) {
   if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
   if (g.msgT > 0) g.msgT -= dt;
 
   const confirm = input.pressed.has("enter") || input.pressed.has(" ");
+
+  // Mute toggle works on every screen
+  if (input.pressed.has("m")) {
+    const nowMuted = toggleMute();
+    flash(g, nowMuted ? "Sound off" : "Sound on");
+  }
+
+  // Level select: keys 1 to 5 jump straight to that level
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (input.pressed.has(String(i + 1))) {
+      loadLevel(g, i);
+      return;
+    }
+  }
 
   if (g.mode === "title") {
     if (confirm || input.mouse.pressed) loadLevel(g, 0);
