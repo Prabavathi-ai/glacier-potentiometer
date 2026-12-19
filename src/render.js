@@ -295,3 +295,44 @@ function drawConveyor(ctx, g) {
     ctx.fillText(`Next block needed: ${need}`, 10, 484 - 6);
   }
 }
+
+function drawHUD(ctx, g) {
+  const L = g.level;
+  ctx.textBaseline = "alphabetic";
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#0b2239";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(`Level ${g.levelIndex + 1}/${LEVELS.length}: ${L.name}`, 20, 34);
+  ctx.font = "15px sans-serif";
+  ctx.fillStyle = "#1f4568";
+  ctx.fillText(L.hint, 20, 58);
+
+  ctx.textAlign = "right";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillStyle = g.timeLeft < 10 ? "#d63031" : "#0b2239";
+  ctx.fillText(`${Math.ceil(g.timeLeft)}s`, 940, 34);
+
+  ctx.textAlign = "left";
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillStyle = "#0b2239";
+  ctx.fillText("ICE STRESS", 780, 54);
+  ctx.fillStyle = "#1d2b3c";
+  ctx.fillRect(780, 60, 160, 12);
+  ctx.fillStyle = `hsl(${Math.max(0, 120 - 1.2 * g.stress)}, 80%, 50%)`;
+  ctx.fillRect(780, 60, 160 * Math.min(1, g.stress / 100), 12);
+
+  ctx.fillStyle = "#0b2239";
+  ctx.font = "bold 15px sans-serif";
+  const bridgeTxt = L.slots > 0 ? `   |   Bridge: ${g.bridge.length}/${L.slots}` : "";
+  ctx.fillText(`Locks: ${g.stage}/${L.targets.length}${bridgeTxt}`, 20, 90);
+
+  if (g.msgT > 0 && g.msg) {
+    ctx.globalAlpha = Math.min(1, g.msgT);
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillStyle = "#d63031";
+    ctx.fillText(g.msg, 480, 135);
+    ctx.globalAlpha = 1;
+  }
+}
