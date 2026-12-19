@@ -25,7 +25,7 @@ export function loadLevel(g, index) {
   const L = LEVELS[index];
   g.levelIndex = index;
   g.level = L;
-  g.mode = "play"; // play | won | lost | complete
+  g.mode = "play"; // title | play | won | lost | complete
   g.t = 0.12;      // wiper position 0..1
   g.shear = 0;
   g.dragging = false;
@@ -53,6 +53,7 @@ export function loadLevel(g, index) {
 export function createGame() {
   const g = {};
   loadLevel(g, 0);
+  g.mode = "title";
   return g;
 }
 
@@ -174,6 +175,11 @@ export function update(g, dt) {
   if (g.msgT > 0) g.msgT -= dt;
 
   const confirm = input.pressed.has("enter") || input.pressed.has(" ");
+
+  if (g.mode === "title") {
+    if (confirm || input.mouse.pressed) loadLevel(g, 0);
+    return;
+  }
 
   if (input.pressed.has("r")) {
     loadLevel(g, g.mode === "complete" ? 0 : g.levelIndex);

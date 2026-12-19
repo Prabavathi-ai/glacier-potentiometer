@@ -366,7 +366,58 @@ function drawOverlay(ctx, g) {
   ctx.fillText(sub, W / 2, 295);
 }
 
+function drawTitle(ctx, time) {
+  ctx.fillStyle = "rgba(8,22,43,0.6)";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 56px sans-serif";
+  ctx.fillText("GLACIER POTENTIOMETER", W / 2, 130);
+  ctx.fillStyle = "#9fd8ff";
+  ctx.font = "20px sans-serif";
+  ctx.fillText("Divide the voltage. Build the bridge. Cross the ice.", W / 2, 168);
+
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.beginPath();
+  ctx.roundRect(210, 200, 540, 220, 16);
+  ctx.fill();
+
+  const lines = [
+    ["Slide the wiper", "Mouse drag, or A / D, or arrow keys"],
+    ["Fine control", "Hold Shift"],
+    ["Lock a ratio", "Hold the wiper in the green zone for 1.2s"],
+    ["Build the bridge", "Click conveyor blocks of OPPOSITE polarity"],
+    ["Survive the cornices", "Keep ice stress below 100"],
+    ["Restart instantly", "Press R"],
+  ];
+  lines.forEach(([k, v], i) => {
+    const y = 236 + i * 32;
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText(k, 400, y);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(v, 416, y);
+  });
+
+  ctx.textAlign = "center";
+  ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 4);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 26px sans-serif";
+  ctx.fillText("Press ENTER or click to start", W / 2, 480);
+  ctx.globalAlpha = 1;
+}
+
 export function draw(ctx, g, time) {
+  if (g.mode === "title") {
+    drawBackground(ctx, time);
+    drawTitle(ctx, time);
+    return;
+  }
   ctx.save();
   if (g.shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   drawBackground(ctx, time);
