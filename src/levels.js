@@ -10,3 +10,16 @@ const L1 = {
   conveyor: 0,
   cornices: [],
 };
+
+// Level 2: two different ratios
+const L2 = {
+  name: "Blue Ice: Uneven Loads",
+  hint: "Two ratios now. Hold Shift for fine control. Lock one, then the next.",
+  supply: 12,
+  tol: 0.4,
+  time: 70,
+  targets: [0.3, 0.8],
+  slots: 0,
+  conveyor: 0,
+  cornices: [],
+};
