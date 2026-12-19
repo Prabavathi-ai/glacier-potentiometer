@@ -55,3 +55,22 @@ export function createGame() {
   loadLevel(g, 0);
   return g;
 }
+
+function updateWiper(g, dt) {
+  const m = input.mouse;
+  const span = TRACK.x2 - TRACK.x1;
+  const fine = input.keys.has("shift") ? 0.3 : 1;
+
+  if (input.keys.has("arrowleft") || input.keys.has("a")) g.t -= 0.45 * fine * dt;
+  if (input.keys.has("arrowright") || input.keys.has("d")) g.t += 0.45 * fine * dt;
+
+  const onTrack = Math.abs(m.y - TRACK.y) < 45 && m.x > TRACK.x1 - 20 && m.x < TRACK.x2 + 20;
+  if (m.pressed && onTrack) {
+    g.dragging = true;
+    g.shear = 0;
+  }
+  if (!m.down) g.dragging = false;
+  if (g.dragging) g.t = (m.x - TRACK.x1) / span + g.shear;
+
+  g.t = Math.min(1, Math.max(0, g.t));
+}
